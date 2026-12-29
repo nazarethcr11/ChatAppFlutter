@@ -4,6 +4,9 @@ import 'package:flutter/cupertino.dart';
 
 import '../../models/message.dart';
 
+//sorted, so both users get the same room
+String chatRoomId(String userA, String userB) => ([userA, userB]..sort()).join('_');
+
 class ChatService extends ChangeNotifier{
   //get instance of firestore & firebase auth
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -59,20 +62,14 @@ class ChatService extends ChangeNotifier{
       message: message,
       timestamp: timestamp,
     );
-    //construct chat room id for the two users (sorted to ensure uniqueness)
-    List<String> ids = [currentUserID, receiverID];
-    ids.sort(); //sort the ids (this ensure that chatroomID is the same for any two users)
-    String chatRoomID = ids.join('_');
+    final chatRoomID = chatRoomId(currentUserID, receiverID);
     //save message into the database
     await _firestore.collection('chat_rooms').doc(chatRoomID).collection('messages').add(newMessage.toMap());
   }
 
   //GET MESSAGES
   Stream<QuerySnapshot> getMessages(String userID, otherUserID){
-    //construct chat room id for the two users (sorted to ensure uniqueness)
-    List<String> ids = [userID, otherUserID];
-    ids.sort(); //sort the ids (this ensure that chatroomID is the same for any two users)
-    String chatRoomID = ids.join('_');
+    final chatRoomID = chatRoomId(userID, otherUserID);
     return _firestore.collection('chat_rooms').doc(chatRoomID).collection('messages').orderBy('timestamp',descending: false).snapshots();
   }
 

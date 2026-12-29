@@ -1,84 +1,167 @@
-# Chat App (Flutter and Firebase)
+![Chat App: lista de usuarios, conversación en modo claro y conversación en modo oscuro](docs/portada.jpg)
 
-## Descripción del Proyecto
-Este proyecto es una aplicación que proporciona una plataforma de comunicación con las siguientes funcionalidades clave:
+# Chat App
 
-### **Themes**
-La aplicación soporta dos temas visuales para mejorar la experiencia del usuario:
-- Modo Claro: Un tema con colores brillantes y claros, ideal para ambientes bien iluminados.
-- Modo Oscuro: Un tema con colores oscuros, diseñado para ambientes con poca luz o para usuarios que prefieren interfaces con menos brillo.
-### **Autenticación**
-La seguridad y privacidad de los usuarios son primordiales. La aplicación incluye las siguientes opciones de autenticación:
-- Inicio de sesión con correo electrónico: Permite a los usuarios ingresar con su dirección de correo electrónico y contraseña.
-- Registro con correo electrónico: Los nuevos usuarios pueden crear una cuenta proporcionando un correo electrónico y una contraseña.
-  ![auth](https://github.com/user-attachments/assets/febabde4-483f-4858-9932-74ad72d7a9c7)
+App móvil de mensajería en tiempo real, hecha con Flutter y Firebase. Permite crear una cuenta, conversar con otras personas y bloquear o reportar a quien moleste.
 
-### **Funcionalidad de Chat**
-Para facilitar la comunicación, la aplicación incluye funcionalidades de chat en tiempo real:
+[Demo](#demo) · [Qué puedes hacer](#qué-puedes-hacer) · [Cómo funciona](#cómo-funciona) · [Ejecutar el proyecto](#ejecutar-el-proyecto) · [Créditos](#créditos)
 
-- Enviar mensajes: Los usuarios pueden enviar mensajes instantáneamente a otros usuarios en la plataforma.
-- Recibir mensajes: Los usuarios reciben mensajes de otros usuarios en tiempo real.
-  ![Funcionalidad](https://github.com/user-attachments/assets/09051212-1b36-4bbb-afe4-c5c1182bb750)
+## Demo
 
-### **Cuenta de Usuario**
-La aplicación ofrece varias herramientas para gestionar y personalizar la experiencia del usuario:
+<p align="center">
+  <img src="docs/demo.gif" width="560" alt="Dos teléfonos: una persona inicia sesión, abre un chat y los mensajes aparecen al instante en ambas pantallas">
+</p>
 
-- Bloquear y reportar usuarios: Los usuarios pueden bloquear o reportar a otros usuarios en caso de comportamientos inapropiados.
-- Eliminar cuenta: Los usuarios tienen la opción de eliminar su cuenta de forma permanente si así lo desean.
-![Cuenta](https://github.com/user-attachments/assets/3105bc13-19bf-44cf-8127-998492c32e91)
-![Cuenta2](https://github.com/user-attachments/assets/ad0c4932-4324-46d9-9ae1-3fd480f69045)
+Los usuarios y los mensajes de las imágenes son inventados.
 
-### **Mejoras Futuras**
-Para mejorar la funcionalidad y experiencia del usuario, se están considerando las siguientes características:
+## Qué puedes hacer
 
-- Notificaciones: Implementar notificaciones push para alertar a los usuarios sobre nuevos mensajes o eventos importantes.
-- Estado de mensajes no leídos: Mostrar el estado de los mensajes no leídos para mantener a los usuarios informados sobre la actividad en sus chats.
+| Entrar con tu correo | Elegir con quién hablar | Conversar en tiempo real |
+|:---:|:---:|:---:|
+| <img src="docs/acceso.png" width="230" alt="Inicio de sesión con correo y contraseña"> | <img src="docs/lista.png" width="230" alt="Lista de usuarios registrados"> | <img src="docs/chat.png" width="230" alt="Conversación entre dos personas en modo claro"> |
+| **Reportar o bloquear** | **Gestionar bloqueos** | **Cambiar los ajustes** |
+| <img src="docs/opciones.png" width="230" alt="Opciones de un mensaje: reportar, bloquear o cancelar"> | <img src="docs/bloqueados.png" width="230" alt="Lista de usuarios bloqueados"> | <img src="docs/ajustes.png" width="230" alt="Ajustes en modo oscuro: tema, usuarios bloqueados y eliminar cuenta"> |
 
+- **Reportar o bloquear.** Mantén pulsado un mensaje recibido. Al bloquear a alguien, deja de aparecer en tu lista.
+- **Desbloquear.** Toca a la persona en la lista de bloqueados.
+- **Cambiar de tema.** Elige entre modo claro y oscuro.
+- **Eliminar tu cuenta.** Confirma con tu contraseña y se borran tu perfil, tu acceso y los mensajes que enviaste.
 
-## Getting Started
-### **Video tutorial**
-- Para una guía visual detallada de los pasos de configuración del proyecto, consulta el siguiente video: https://youtu.be/KGpmUqhtrkI?si=f9V8Svmyrh2mpDSY
+## Cómo funciona
 
-### **Obtencion de Dependencias**
+Cada pareja de usuarios comparte una sala. Su identificador une los dos ID en orden alfabético, así que siempre es el mismo sin importar quién escriba primero.
+
+```mermaid
+sequenceDiagram
+    actor A as Lucía
+    participant F as Cloud Firestore
+    actor B as Marcos
+
+    A->>F: Abre el chat y escucha la sala
+    B->>F: Abre el chat y escucha la misma sala
+    A->>F: Guarda un mensaje
+    F-->>A: Lista de mensajes actualizada
+    F-->>B: Lista de mensajes actualizada
 ```
-  flutter pub get
+
+La pantalla se actualiza sola con `StreamBuilder`, que redibuja la conversación cada vez que Firestore avisa de un cambio. El código está en [`chat_service.dart`](lib/services/chat/chat_service.dart) y [`chat_page.dart`](lib/pages/chat_page.dart).
+
+### Datos en Firestore
+
+| Ruta | Contenido |
+|---|---|
+| `Users/{uid}` | ID y correo de cada persona |
+| `Users/{uid}/BlockedUsers/{uid}` | Personas que ha bloqueado |
+| `chat_rooms/{uid_uid}/messages/{id}` | Texto, remitente, destinatario y fecha de cada mensaje |
+| `Reports/{id}` | Mensaje reportado, su autor y quién lo reportó |
+
+## Tecnologías
+
+| Área | Tecnología |
+|---|---|
+| Interfaz | Flutter y Dart |
+| Estado del tema | Provider |
+| Cuentas | Firebase Authentication |
+| Mensajes y perfiles | Cloud Firestore |
+
+```text
+lib/
+├── components/   Burbujas, botones, campos y menú lateral
+├── models/       Mensaje
+├── pages/        Pantallas
+├── services/     Autenticación y chat
+└── themes/       Temas claro y oscuro
 ```
 
-### **Configuración de Firebase**
+## Ejecutar el proyecto
 
-Para utilizar Firebase en este proyecto, es necesario configurar Firebase siguiendo estos pasos:
+Necesitas Flutter con Dart 3.4.1 o posterior, un dispositivo con Android 6.0 (API 23) o superior y un proyecto de Firebase. La configuración de Firebase no está en el repositorio, así que debes generar la tuya. Si prefieres verlo paso a paso, hay un [video de la configuración](https://youtu.be/KGpmUqhtrkI).
 
-1. Crear un proyecto de Firebase
-- 1.1. Accede a la consola de Firebase.
-- 1.2. Haz clic en "Agregar proyecto" y sigue las instrucciones para crear un nuevo proyecto de Firebase:
-    + Ingresa un nombre para tu proyecto.
-    + Decide si deseas habilitar Google Analytics para tu proyecto.
-2. Agregar Firebase a la aplicación
-- 2.1. Instala las herramientas de Firebase en tu máquina:
-  ```
-  npm install -g firebase-tools
-  ```
-- 2.2. Inicia sesión en Firebase desde la terminal:
-  ```
-  firebase login
-  ```
-- 2.3. Configura Firebase para tu aplicación Flutter:
-  ```
-  flutterfire configure
-  ```
+1. Clona el proyecto e instala las dependencias:
+
+   ```bash
+   git clone https://github.com/nazarethcr11/ChatAppFlutter.git
+   cd ChatAppFlutter
+   flutter pub get
+   ```
+
+2. En la [consola de Firebase](https://console.firebase.google.com), crea un proyecto, activa **Authentication** con correo y contraseña, y crea una base de datos de **Firestore** en modo de producción.
+
+3. Genera `google-services.json` y `firebase_options.dart`. Elige Android como plataforma y `com.example.chat_app` como nombre del paquete:
+
+   ```bash
+   npm install -g firebase-tools
+   firebase login
+   dart pub global activate flutterfire_cli
+   flutterfire configure
+   ```
+
+4. Copia las [reglas de seguridad](#reglas-de-seguridad) en **Firestore → Reglas** y publícalas.
+
+5. Conecta un dispositivo e inicia la app:
+
+   ```bash
+   flutter run
+   ```
+
+Para probar el chat necesitas dos cuentas, cada una en un dispositivo o emulador.
+
 > [!NOTE]
-> Durante la configuración:
-> - Elige el proyecto que creaste en Firebase.
-> - Selecciona Android como plataforma.
-> - Para el package name, utiliza el namespace de tu aplicación.
+> El proyecto es de 2024 y usa Gradle 7.6. Con una versión reciente de Flutter puede que tengas que actualizar la carpeta `android/`.
 
-3. Configurar Authentication en Firebase
-- 3.1. En el panel de control de Firebase, navega a Authentication.
-- 3.2. Haz clic en "Comenzar" y activa el método de autenticación por Correo electrónico y contraseña.
+### Reglas de seguridad
 
-4. Configurar Cloud Firestore en Firebase
-- 4.1. En el panel de control de Firebase, navega a Cloud Firestore.
-- 4.2. Haz clic en "Crear base de datos" y selecciona el modo de producción o prueba según tus necesidades.
-- 4.3. Cambia las reglas de Firestore para permitir el acceso de lectura y escritura (solo para desarrollo): Cambia las reglas false a true para pruebas iniciales.
-> [!TIP]
-> No olvides configurar reglas más estrictas para producción.
+Con estas reglas, cada conversación solo la leen sus dos participantes y nadie puede escribir en nombre de otra persona.
+
+<details>
+<summary><strong>Ver las reglas</strong></summary>
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Perfil: lo ve quien haya iniciado sesión y solo lo cambia su dueño
+    match /Users/{uid} {
+      allow read: if request.auth != null;
+      allow write: if request.auth.uid == uid;
+
+      match /BlockedUsers/{blockedId} {
+        allow read, write: if request.auth.uid == uid;
+      }
+    }
+
+    // Mensajes: solo las dos personas de la sala
+    match /chat_rooms/{roomId}/messages/{messageId} {
+      allow read: if request.auth.uid in roomId.split('_');
+      allow create: if request.auth.uid in roomId.split('_')
+                    && request.resource.data.senderID == request.auth.uid;
+      allow delete: if resource.data.senderID == request.auth.uid;
+    }
+
+    // Reportes: se envían, pero no se leen desde la app
+    match /Reports/{reportId} {
+      allow create: if request.resource.data.reportedBy == request.auth.uid;
+    }
+  }
+}
+```
+
+</details>
+
+## Limitaciones
+
+- Bloquear a alguien lo oculta de tu lista, pero no le impide seguir enviando mensajes.
+- Al eliminar tu cuenta se conservan los mensajes que enviaste a personas que ya habían borrado la suya.
+- Todavía no hay pruebas automatizadas propias.
+
+## Próximos pasos
+
+- Notificaciones de mensajes nuevos.
+- Indicador de mensajes sin leer.
+- Resolver las limitaciones anteriores.
+
+## Créditos
+
+Gracias a mitchkoko por sus tutoriales de Flutter.
+
+Hecho por [Silene Casma](https://github.com/nazarethcr11).

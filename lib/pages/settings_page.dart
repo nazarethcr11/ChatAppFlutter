@@ -1,14 +1,12 @@
+import 'package:chat_app/components/delete_account_dialog.dart';
 import 'package:chat_app/pages/blocked_users_page.dart';
-import 'package:chat_app/services/auth/auth_service.dart';
 import 'package:chat_app/themes/theme_provider.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 class SettingsPage extends StatelessWidget {
-   SettingsPage({Key? key}) : super(key: key);
-
-  final AuthService _authService = AuthService();
+  const SettingsPage({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -87,28 +85,8 @@ class SettingsPage extends StatelessWidget {
                     //show dialog to confirm account deletion
                           showDialog(
                               context: context,
-                              builder: (context){
-                                return AlertDialog(
-                                  title: Text("Delete Account", style: TextStyle(color: Theme.of(context).colorScheme.primary),),
-                                  content: Text("Are you sure you want to delete your account?", style: TextStyle(color: Theme.of(context).colorScheme.primary)),
-                                  actions: [
-                                    TextButton(
-                                        onPressed: ()=>Navigator.pop(context),
-                                        child: Text("Cancel", style: TextStyle(color: Theme.of(context).colorScheme.primary))
-                                    ),
-                                    TextButton(
-                                        onPressed: (){
-                                          //delete account
-                                          _authService.deleteAccount();
-                                          //return to login page
-                                          Navigator.pop(context);
-                                          Navigator.pop(context);
-                                        },
-                                        child: Text("Delete", style: TextStyle(color: Theme.of(context).colorScheme.primary))
-                                    )
-                                  ],
-                                );
-                              }
+                              barrierDismissible: false,
+                              builder: (context)=> const DeleteAccountDialog(),
                           );
                         },
                         icon: Icon(Icons.arrow_forward_ios, color: Theme.of(context).colorScheme.secondary,)

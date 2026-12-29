@@ -14,16 +14,17 @@ class RegisterPage extends StatelessWidget {
 
   RegisterPage({super.key, required this.onTap});
   //register function
-  void register(BuildContext context){
+  void register(BuildContext context) async{
     //auth service
     final _auth = AuthService();
     //passwords match => create account
     if(passwordController.text == confirmPasswordController.text){
       //register
       try{
-        _auth.registerWithEmailAndPassword(emailController.text, passwordController.text);
+        await _auth.registerWithEmailAndPassword(emailController.text, passwordController.text);
       }catch(e){
         //show error
+        if(!context.mounted) return;
         showDialog(
             context: context,
             builder: (context)=> AlertDialog(
